@@ -10,7 +10,9 @@ Read the `my-python` skill first. This file covers only what is specific to the 
 ## Layering
 
 There are three layers and no more: routers, services, queries. A layer is added when it
-earns its place, never by default.
+earns its place, never by default. In new code the layers are files inside a domain
+module (`billing/router.py`, `service.py`, `queries.py`; layout in `my-design`); older
+code keeps `api/routers/`.
 
 **Direct reads.** For logic-free queries (fetch by ID, straightforward filtering) the
 route handler calls the query function directly. Do not write a passthrough service
@@ -19,14 +21,17 @@ function that only forwards its arguments.
 **Service functions.** Create one only when there is real business logic: multi-table
 side effects, orchestration such as a DB write plus a vector index update, or an
 invariant to enforce. The service layer is a boundary for business rules, not mandatory
-boilerplate.
+boilerplate. A service takes its repository Protocol as a parameter; the queries module
+implements it. Business rules live on entities and in domain functions, and the service
+orchestrates them.
 
 **Handlers stay thin.** A route handler parses input, calls one function, and returns.
 If a handler contains branching business logic, that logic belongs in a service.
 
 ## Routers and versioning
 
-One router per resource at `api/routers/<resource>.py`.
+One router per resource: `<domain>/router.py` in new code, `api/routers/<resource>.py`
+in older layouts.
 
 `prefix` and `tags` are declared in the router file itself:
 

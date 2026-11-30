@@ -145,16 +145,19 @@ with `==`. Status, kind, role and mode fields are always one of those two.
 Strongly bias toward plain functions and modules. Group related operations by module,
 not by inventing a `UserService` or `AuthManager` whose methods never touch `self`.
 
-Classes are for exactly two things:
+Classes are for exactly three things:
 
 - stateful objects: lifespans, clients holding connection pools, DB sessions, HTTP clients
 - data containers: `dataclass` or Pydantic models
+- domain entities and value objects, which carry their own domain methods (see `my-design`)
 
 No inheritance outside base exception classes and Pydantic base models. No mixins, no
-abstract base classes, no metaclasses.
+abstract base classes, no metaclasses. Interfaces are `typing.Protocol`, which
+implementations match without inheriting.
 
 Do not build an abstraction for a single caller. No interfaces added speculatively for a
-second implementation that does not exist yet.
+second implementation that does not exist yet. Boundary interfaces (database, external
+APIs, clock, file system) are not speculative; they are required by `my-design`.
 
 Reuse before creating: search the module and its siblings for an existing helper before
 introducing a new one.
@@ -179,8 +182,10 @@ Only catch an exception you can actually handle. Otherwise let it propagate.
 
 Never reuse a persistence representation as an API schema.
 
-- `schemas/` holds request inputs (`*Create`, `*Update`) and response payloads (`*Response`)
-- `domain/` holds domain models, dataclasses, and persistence representations
+- schemas (`<domain>/schemas.py`, or `schemas/` in older layouts) hold request inputs
+  (`*Create`, `*Update`) and response payloads (`*Response`)
+- domain (`<domain>/domain.py`, or `domain/` in older layouts) holds entities, value
+  objects and persistence representations
 
 The separation exists to stop internal IDs, hashes and metadata leaking into responses,
 and to decouple DB migrations from API contract changes. Mapping between the two is
@@ -234,5 +239,5 @@ identifier rather than the value.
 - Never interpolate values into SQL.
 - Never raise `HTTPException` outside the API layer.
 - Never catch an exception without handling it.
-- Never add an abstraction layer for a single caller.
+- Never add an abstraction layer for a single caller (boundary Protocols excepted, see `my-design`).
 - Never leave unreachable, dead, or commented-out code behind, or a `TODO` without saying so in your report.

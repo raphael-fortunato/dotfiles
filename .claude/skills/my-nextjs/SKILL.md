@@ -104,7 +104,9 @@ dynamic values such as a computed width.
 
 ## Project structure
 
-Feature-first. Feature code is colocated:
+Feature-first. Feature code is colocated. A feature is a domain concept named from
+`CONTEXT.md`; design rules (single responsibility, interfaces at boundaries, deep
+modules) are in `my-design`:
 
 <example name="structure">
   src/

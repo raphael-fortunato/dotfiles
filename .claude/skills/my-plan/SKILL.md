@@ -128,7 +128,7 @@ in step 3.
   line; `Acceptance criteria` lists its scenarios and each step's `Done when` lines;
   `Files to modify` lists the feature's `Files:` without line ranges, since planning writes
   no code; `Blocked by` comes from `Depends on:`.
-- **Label**: `HITL` if the feature has a `Gate:`, otherwise `AFK`.
+- **Label**: `AFK`.
 - Create with `gh issue create` (or `glab issue create`).
 - Then add an `**Issue:** #<n>` line under each feature heading in the spec, and the epic
   number under the title, and commit the spec again.
@@ -221,7 +221,6 @@ Only when the epic needs them. One line each.
 
 **Model:** standard
 **Depends on:** none
-**Gate:** none
 **Builds on:** B1
 
 &lt;One sentence on what this feature delivers.&gt;
@@ -261,9 +260,8 @@ Rules, because `/my-plan-execute` depends on them:
   heading only.
 - `Issue:` lines are written by step 6 after the GitHub issues exist. The plan is
   committed before issues are created, so the numbers can be added in a second commit.
-- Features carry `Model:`, `Depends on:` and `Gate:`. `Depends on:` lists earlier features
-  or `none`; it is never left out. `Gate:` is `none` or what the user must check before the
-  next feature starts (e.g. "live email received").
+- Features carry `Model:` and `Depends on:`. `Depends on:` lists earlier features
+  or `none`; it is never left out.
 - `Model:` is a tier: `light`, `standard` or `deep`. `/my-plan-execute` maps it to a Claude
   or Codex model. `light` only for features that copy an existing pattern closely. `deep`
   where the difficulty is reasoning: concurrency, idempotency, retries, recovery, anything
@@ -301,7 +299,7 @@ Never build all tables first, then all endpoints, then all screens.
 - Never fix convention deviations during planning.
 - Never pick a stack deviation without the user agreeing to it.
 - Never invent a requirement the user did not state or confirm.
-- Never leave a feature without `Model:`, `Depends on:`, `Gate:` and scenarios, or a step
+- Never leave a feature without `Model:`, `Depends on:` and scenarios, or a step
   without `Files:`, `Tests:` and `Done when:`.
 - Never write a `Done when` condition that cannot be checked by running something.
 - Never present a plan that has not passed the self-check.

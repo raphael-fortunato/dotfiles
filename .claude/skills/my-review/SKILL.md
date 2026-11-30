@@ -20,8 +20,10 @@ fixes are in, so review findings land before the gate rather than after it.
 Pick the convention skills that apply from the changed paths:
 
 <example name="routing">
+  all code                           → my-design
   *.py                               → my-python
-  backend/**/routers/, schemas/      → my-api  (in addition to my-python)
+  *.cpp, *.cc, *.hpp, *.h, CMakeLists.txt → my-cpp
+  backend/**/routers/, router.py, schemas/, schemas.py → my-api  (in addition to my-python)
   **/pb_migrations/**                → my-api  (PocketBase access rules)
   frontend/**                        → my-nextjs
   **/tests/**, test_*.py, *.test.ts  → my-testing

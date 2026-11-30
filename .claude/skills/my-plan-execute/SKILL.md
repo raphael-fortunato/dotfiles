@@ -26,8 +26,23 @@ Usage: `/my-plan-execute specs/<slug>.md`
 
 ## Start of run
 
+<step name="worktree">
+Every run works in its own clean worktree, never in the main checkout. Derive `<repo>`
+from the repo directory name and `<slug>` from the plan file name.
+
+- Path: `../<repo>-<slug>` (sibling of the repo). Branch: `plan-<slug>`, from `main`.
+- Missing: `git worktree add -b plan-<slug> ../<repo>-<slug> main`.
+- Exists and is clean on `plan-<slug>`: reuse it; `reconcile` decides what to do.
+- Exists on another branch, or is dirty outside the plan's files: halt and show `git worktree list` and `git status`.
+- The plan must be committed on `main`. If `specs/<slug>.md` is missing from the worktree, halt.
+
+From here on, every path (`specs/…`, the gate log, `verify-feature.sh`, builder
+commands) is relative to the worktree. `/tmp/plan-run/<slug>/` stays outside it.
+Log the worktree path and branch in the run log.
+</step>
+
 <step name="load">
-Read the plan header and the feature list (headings, checkboxes, `Depends on:`, `Gate:`).
+Read the plan header and the feature list (headings, checkboxes, `Depends on:`).
 Do not read feature bodies; builders read their own.
 
 Refuse to start when:
@@ -63,7 +78,7 @@ Once per run, before the first dispatch:
 Do not run the full check here. `main` is only ever committed green, so the first
 builder's gate is the first check of the run.
 
-Report: features outstanding, in order, and the first `Gate:` expected.
+Report: features outstanding, in order.
 </step>
 
 ## The loop
@@ -72,8 +87,7 @@ Repeat until every feature is ticked or the run halts.
 
 <step name="select">
 Pick the first unticked feature in file order. Its `Depends on:` must be ticked; if not,
-the plan is misordered: halt. If the previous feature has a `Gate:`, stop and ask the user to
-clear it before continuing.
+the plan is misordered: halt.
 
 Log the feature start ref (`git rev-parse HEAD`).
 </step>
@@ -173,6 +187,10 @@ When every feature is ticked:
    findings log in this repo. Skill edits live outside the repo, so name each file you
    changed. Ask the user before pushing: in some repos a push to `main` deploys. Where the
    repo works through PRs, offer to push the branch and open one.
+8. Remove the worktree from the main checkout: `git worktree remove ../<repo>-<slug>`. The
+   branch `plan-<slug>` stays. Only remove after the run is committed and the tree is clean;
+   if removal fails, halt and report instead of forcing it. Report the branch name so the
+   user can merge it.
 
 ## What needs a human
 
@@ -206,3 +224,5 @@ Uncommitted work stays in the tree; `reconcile` picks it up.
 - Never run the full check more than 3 times for one feature.
 - Never dispatch a separate finisher or a fixer for a verify failure. The feature's builder handles both.
 - Never push without asking.
+- Never work in the main checkout. Never run a builder, verify or git commit outside the run's worktree.
+- Never remove the worktree on a halt; it holds the uncommitted work `reconcile` needs.
